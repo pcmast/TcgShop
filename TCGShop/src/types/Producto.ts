@@ -1,4 +1,5 @@
-export type TipoProducto = 'sobre' | 'mazo' | 'caja' | 'accesorio' | 'miniatura' | 'libro';
+export type TipoProducto =
+  "sobre" | "mazo" | "caja" | "accesorio" | "miniatura" | "libro";
 
 export interface Producto {
   id: number;

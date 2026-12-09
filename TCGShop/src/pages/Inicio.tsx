@@ -1,6 +1,6 @@
-import Card from '../components/Card';
-import JuegoList from '../components/JuegoList';
-import type { Juego } from '../types/Juego';
+import Card from "../components/Card";
+import JuegoList from "../components/JuegoList";
+import type { Juego } from "../types/Juego";
 
 interface InicioProps {
   juegos: Juego[];

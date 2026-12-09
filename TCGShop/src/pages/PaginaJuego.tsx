@@ -1,16 +1,26 @@
-import { Link, useParams } from 'react-router';
-import Card from '../components/Card';
-import ProductoList from '../components/ProductoList';
-import type { Juego } from '../types/Juego';
-import type { Producto } from '../types/Producto';
+import { Link, useParams } from "react-router";
+import Card from "../components/Card";
+import ProductoList from "../components/ProductoList";
+import VisorProducto from "../components/VisorProducto";
+import type { Juego } from "../types/Juego";
+import Formulario from "../components/Formulario";
+import type { Producto } from "../types/Producto";
 
 interface PaginaJuegoProps {
   juegos: Juego[];
   productos: Producto[];
+  seleccionadoId: number | null;
   onComprar: (id: number) => void;
+  onSeleccionar: (id: number) => void;
 }
 
-function PaginaJuego({ juegos, productos, onComprar }: PaginaJuegoProps) {
+function PaginaJuego({
+  juegos,
+  productos,
+  seleccionadoId,
+  onComprar,
+  onSeleccionar,
+}: PaginaJuegoProps) {
   const { slug } = useParams();
   const juego = juegos.find((j) => j.slug === slug);
 
@@ -25,10 +35,24 @@ function PaginaJuego({ juegos, productos, onComprar }: PaginaJuegoProps) {
 
   const productosDelJuego = productos.filter((p) => p.juegoId === juego.id);
 
+  const productoSeleccionado = productosDelJuego.find(
+    (p) => p.id === seleccionadoId,
+  );
+
   return (
     <Card titulo={`Productos de ${juego.nombre}`}>
       <Link to="/">Volver a los juegos</Link>
-      <ProductoList productos={productosDelJuego} onComprar={onComprar} />
+      <VisorProducto
+        producto={productoSeleccionado}
+        nombreJuego={juego.nombre}
+      />
+      <ProductoList
+        productos={productosDelJuego}
+        seleccionadoId={seleccionadoId}
+        onComprar={onComprar}
+        onSeleccionar={onSeleccionar}
+      />
+      <Formulario />
     </Card>
   );
 }

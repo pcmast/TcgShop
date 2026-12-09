@@ -9,6 +9,7 @@ import { JUEGOS } from "./data/juegos";
 import { PRODUCTOS_INICIALES } from "./data/productosIniciales";
 import { normalizar } from "./utils/texto";
 import { useEffect } from "react";
+
 import type { JuegoCarrito } from "./types/JuegoCarrito";
 import { cargar, guardar } from "./data/storage";
 import "./App.css";
@@ -17,7 +18,7 @@ function App() {
   const productos = PRODUCTOS_INICIALES;
   const [carrito, setCarrito] = useState<JuegoCarrito[]>(cargar);
   const [busqueda, setBusqueda] = useState("");
-
+  const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
   useEffect(() => {
     guardar(carrito);
   }, [carrito]);
@@ -40,7 +41,6 @@ function App() {
     setCarrito((prev) => prev.filter((linea) => linea.productoid !== id));
   }
 
-  //Esta parte de aqui en un futuro se podra hacer el carrito
   const unidadesEnCarrito = carrito.reduce(
     (total, linea) => total + linea.cantidad,
     0,
@@ -70,7 +70,9 @@ function App() {
             <PaginaJuego
               juegos={JUEGOS}
               productos={productos}
+              seleccionadoId={seleccionadoId}
               onComprar={comprar}
+              onSeleccionar={setSeleccionadoId}
             />
           }
         />

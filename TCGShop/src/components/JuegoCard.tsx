@@ -1,6 +1,6 @@
-import { Link } from 'react-router';
-import type { Juego } from '../types/Juego';
-import './JuegoCard.css';
+import { Link } from "react-router";
+import type { Juego } from "../types/Juego";
+import "./JuegoCard.css";
 
 interface JuegoCardProps {
   juego: Juego;

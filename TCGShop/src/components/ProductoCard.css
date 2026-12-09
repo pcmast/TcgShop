@@ -71,3 +71,30 @@
 .producto-card button:hover {
   background-color: #2563eb;
 }
+/* Tarjeta cuyo detalle se está viendo en el visor */
+.producto-card--seleccionado {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgb(59 130 246 / 0.35);
+}
+
+/* Contenedor de los dos botones; margin-top auto lo pega al fondo de la tarjeta */
+.producto-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.producto-acciones button {
+  flex: 1;
+}
+
+/* Botón secundario (outline) para distinguirlo de "Comprar" */
+.producto-card .producto-boton-detalle {
+  background-color: transparent;
+  border: 1px solid #3b82f6;
+  color: #3b82f6;
+}
+
+.producto-card .producto-boton-detalle:hover {
+  background-color: #eff6ff;
+}

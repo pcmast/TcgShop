@@ -1,0 +1,72 @@
+.visor {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  color: #1f2937;
+}
+
+.visor--vacio {
+  justify-content: center;
+  background: transparent;
+  border-style: dashed;
+  color: #6b7280;
+}
+
+.visor img {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  background: #f3f4f6; /* se ve mientras la imagen no existe o carga */
+  border-radius: 8px;
+}
+
+.visor-info h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.visor-datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.visor-datos dt {
+  color: #6b7280;
+}
+
+.visor-datos dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.visor-tipo {
+  text-transform: capitalize;
+}
+
+.visor-oferta {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  background: #dc2626;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+/* En pantallas estrechas la imagen pasa encima de los datos */
+@media (max-width: 520px) {
+  .visor {
+    flex-direction: column;
+  }
+
+  .visor img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+}

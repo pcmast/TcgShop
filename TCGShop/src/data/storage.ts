@@ -15,7 +15,5 @@ export function cargar(): JuegoCarrito[] {
 }
 
 export function guardar(juegos: JuegoCarrito[]): void {
-
-    localStorage.setItem(CLAVE, JSON.stringify(juegos));
-
+  localStorage.setItem(CLAVE, JSON.stringify(juegos));
 }

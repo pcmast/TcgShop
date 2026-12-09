@@ -13,8 +13,8 @@ function Pie() {
           <h3>TCGShop</h3>
           <p>
             Tu tienda de juegos de mesa y cartas coleccionables. Encuentra los
-            mejores títulos, descubre ofertas y organiza tu colección en un
-            solo lugar.
+            mejores títulos, descubre ofertas y organiza tu colección en un solo
+            lugar.
           </p>
         </div>
       </div>

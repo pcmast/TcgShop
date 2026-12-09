@@ -1,0 +1,136 @@
+import { useState } from "react";
+import type { TipoProducto } from "../types/Producto";
+import {
+  convertirPrecio,
+  validarImagen,
+  validarNombre,
+  validarPrecio,
+} from "../utils/validaciones";
+import type { ErroresProducto } from "../utils/validaciones";
+import "./Formulario.css";
+
+const SIN_ERRORES: ErroresProducto = { nombre: "", precio: "", imagen: "" };
+
+function Formulario() {
+  const [nombre, setNombre] = useState("");
+  const [tipo, setTipo] = useState<TipoProducto>("sobre");
+  const [precio, setPrecio] = useState("");
+  const [enOferta, setEnOferta] = useState(false);
+  const [imagen, setImagen] = useState("");
+  const [errores, setErrores] = useState<ErroresProducto>(SIN_ERRORES);
+
+  function marcarError(campo: keyof ErroresProducto, mensaje: string) {
+    setErrores((prev) => ({ ...prev, [campo]: mensaje }));
+  }
+
+  const manejarEnvio = (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const nuevosErrores: ErroresProducto = {
+      nombre: validarNombre(nombre),
+      precio: validarPrecio(precio),
+      imagen: validarImagen(imagen),
+    };
+    setErrores(nuevosErrores);
+
+    const hayErrores = Object.values(nuevosErrores).some((m) => m !== "");
+    if (hayErrores) return;
+
+    console.log({
+      nombre: nombre.trim(),
+      tipo,
+      precio: convertirPrecio(precio),
+      enOferta,
+      imagen: imagen.trim(),
+    });
+  };
+
+  return (
+    <form className="formulario" onSubmit={manejarEnvio}>
+      <h2>Añadir Producto</h2>
+
+      <div className="formulario-campo">
+        <label htmlFor="nombre">Nombre</label>
+        <input
+          id="nombre"
+          type="text"
+          value={nombre}
+          aria-invalid={errores.nombre !== ""}
+          onChange={(e) => setNombre(e.target.value)}
+          onBlur={() => marcarError("nombre", validarNombre(nombre))}
+        />
+        {errores.nombre && (
+          <p className="formulario-error" role="alert">
+            {errores.nombre}
+          </p>
+        )}
+      </div>
+
+      <div className="formulario-campo">
+        <label htmlFor="tipo">Tipo</label>
+        <select
+          id="tipo"
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value as TipoProducto)}
+        >
+          <option value="sobre">sobre</option>
+          <option value="mazo">mazo</option>
+          <option value="caja">caja</option>
+          <option value="accesorio">accesorio</option>
+          <option value="miniatura">miniatura</option>
+          <option value="libro">libro</option>
+        </select>
+      </div>
+
+      <div className="formulario-campo">
+        <label htmlFor="precio">Precio (€)</label>
+        <input
+          id="precio"
+          type="text"
+          inputMode="decimal"
+          value={precio}
+          aria-invalid={errores.precio !== ""}
+          onChange={(e) => setPrecio(e.target.value)}
+          onBlur={() => marcarError("precio", validarPrecio(precio))}
+        />
+        {errores.precio && (
+          <p className="formulario-error" role="alert">
+            {errores.precio}
+          </p>
+        )}
+      </div>
+
+      <div className="formulario-campo formulario-campo--check">
+        <label htmlFor="enoferta">¿En oferta?</label>
+        <input
+          type="checkbox"
+          id="enoferta"
+          checked={enOferta}
+          onChange={(e) => setEnOferta(e.target.checked)}
+        />
+      </div>
+
+      <div className="formulario-campo">
+        <label htmlFor="imagen">Imagen (opcional)</label>
+        <input
+          id="imagen"
+          type="text"
+          placeholder="/images/productos/mi-imagen.jpg"
+          value={imagen}
+          aria-invalid={errores.imagen !== ""}
+          onChange={(e) => setImagen(e.target.value)}
+          onBlur={() => marcarError("imagen", validarImagen(imagen))}
+        />
+        {errores.imagen && (
+          <p className="formulario-error" role="alert">
+            {errores.imagen}
+          </p>
+        )}
+      </div>
+
+      <button type="submit">Añadir producto</button>
+    </form>
+  );
+}
+
+export default Formulario;

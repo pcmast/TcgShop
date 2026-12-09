@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import './Card.css';
+import type { ReactNode } from "react";
+import "./Card.css";
 
 interface CardProps {
   titulo?: string;

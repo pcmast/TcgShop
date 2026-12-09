@@ -10,7 +10,7 @@ interface CarritoProps {
   onEliminar: (id: number) => void;
 }
 
-function Carrito({ texto, carrito, productos , onEliminar}: CarritoProps) {
+function Carrito({ texto, carrito, productos, onEliminar }: CarritoProps) {
   const [abierto, setAbierto] = useState(false);
 
   const lineas = carrito.flatMap((linea) => {

@@ -1,5 +1,5 @@
-import { Link } from 'react-router';
-import Card from '../components/Card';
+import { Link } from "react-router";
+import Card from "../components/Card";
 
 function NoEncontrada() {
   return (

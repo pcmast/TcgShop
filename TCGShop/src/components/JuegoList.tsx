@@ -1,5 +1,5 @@
-import type { Juego } from '../types/Juego';
-import JuegoCard from './JuegoCard';
+import type { Juego } from "../types/Juego";
+import JuegoCard from "./JuegoCard";
 
 interface JuegoListProps {
   juegos: Juego[];

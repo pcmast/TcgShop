@@ -1,0 +1,81 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 420px;
+  margin: 24px auto;
+  padding: 1.25rem 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  color: #1f2937;
+}
+
+.formulario h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.formulario-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formulario-campo label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.formulario input[type="text"],
+.formulario select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.formulario input[type="text"]:focus,
+.formulario select:focus {
+  border-color: #3b82f6;
+  outline: 2px solid rgb(59 130 246 / 0.35);
+}
+
+/* Campo con error: borde y fondo rojizos */
+.formulario input[aria-invalid="true"] {
+  background: #fef2f2;
+  border-color: #dc2626;
+}
+
+.formulario-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
+/* El checkbox va en la misma línea que su etiqueta */
+.formulario-campo--check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.formulario-campo--check input {
+  width: 18px;
+  height: 18px;
+}
+
+.formulario button[type="submit"] {
+  padding: 0.6rem 1rem;
+  background-color: #3b82f6;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formulario button[type="submit"]:hover {
+  background-color: #2563eb;
+}
