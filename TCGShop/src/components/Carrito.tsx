@@ -7,10 +7,11 @@ interface CarritoProps {
   texto: string;
   carrito: JuegoCarrito[];
   productos: Producto[];
+  onComprar: () => void;
   onEliminar: (id: number) => void;
 }
 
-function Carrito({ texto, carrito, productos, onEliminar }: CarritoProps) {
+function Carrito({ texto, carrito, productos, onComprar, onEliminar }: CarritoProps) {
   const [abierto, setAbierto] = useState(false);
 
   const lineas = carrito.flatMap((linea) => {
@@ -62,6 +63,13 @@ function Carrito({ texto, carrito, productos, onEliminar }: CarritoProps) {
                   </li>
                 ))}
               </ul>
+              <button
+                className="carrito-comprar"
+                onClick={() => onComprar()}
+                title="comprar"
+              >
+                Comprar
+              </button>
 
               <p className="carrito-total">
                 <strong>Total: {total.toFixed(2)} €</strong>

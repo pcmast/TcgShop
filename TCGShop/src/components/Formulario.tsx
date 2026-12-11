@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { TipoProducto } from "../types/Producto";
+import type { Juego } from "../types/Juego";
+import type { NuevoProducto, TipoProducto } from "../types/Producto";
 import {
   convertirPrecio,
   validarImagen,
@@ -11,7 +12,12 @@ import "./Formulario.css";
 
 const SIN_ERRORES: ErroresProducto = { nombre: "", precio: "", imagen: "" };
 
-function Formulario() {
+interface FormularioProps {
+  juego: Juego;
+  onAnadir: (producto: NuevoProducto) => void;
+}
+
+function Formulario({ juego, onAnadir }: FormularioProps) {
   const [nombre, setNombre] = useState("");
   const [tipo, setTipo] = useState<TipoProducto>("sobre");
   const [precio, setPrecio] = useState("");
@@ -36,13 +42,21 @@ function Formulario() {
     const hayErrores = Object.values(nuevosErrores).some((m) => m !== "");
     if (hayErrores) return;
 
-    console.log({
+    onAnadir({
+      juegoId: juego.id,
       nombre: nombre.trim(),
       tipo,
       precio: convertirPrecio(precio),
       enOferta,
-      imagen: imagen.trim(),
+      imagen: imagen.trim() || juego.imagen,
     });
+
+    setNombre("");
+    setTipo("sobre");
+    setPrecio("");
+    setEnOferta(false);
+    setImagen("");
+    setErrores(SIN_ERRORES);
   };
 
   return (

@@ -11,17 +11,43 @@ import { normalizar } from "./utils/texto";
 import { useEffect } from "react";
 
 import type { JuegoCarrito } from "./types/JuegoCarrito";
-import { cargar, guardar } from "./data/storage";
+import type { NuevoProducto, Producto } from "./types/Producto";
+import {
+  cargar,
+  guardar,
+  cargarProductos,
+  guardarProductos,
+} from "./data/storage";
 import "./App.css";
 
 function App() {
-  const productos = PRODUCTOS_INICIALES;
+  const [productosAnadidos, setProductosAnadidos] = useState<Producto[]>(cargarProductos);
+  const productos = [...PRODUCTOS_INICIALES, ...productosAnadidos];
+
   const [carrito, setCarrito] = useState<JuegoCarrito[]>(cargar);
   const [busqueda, setBusqueda] = useState("");
   const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
   useEffect(() => {
     guardar(carrito);
   }, [carrito]);
+  useEffect(() => {
+    guardarProductos(productosAnadidos);
+  }, [productosAnadidos]);
+
+  function anadirProducto(datos: NuevoProducto) {
+    setProductosAnadidos((prev) => {
+      const mayorId = [...PRODUCTOS_INICIALES, ...prev].reduce(
+        (max, p) => Math.max(max, p.id),
+        0,
+      );
+      const nuevo: Producto = {
+        ...datos,
+        id: mayorId + 1,
+        fechaAlta: new Date().toISOString(),
+      };
+      return [...prev, nuevo];
+    });
+  }
 
   function comprar(id: number) {
     setCarrito((prev) => {
@@ -40,6 +66,9 @@ function App() {
   function eliminar(id: number) {
     setCarrito((prev) => prev.filter((linea) => linea.productoid !== id));
   }
+  function onComprar(){
+    setCarrito([]);
+  }
 
   const unidadesEnCarrito = carrito.reduce(
     (total, linea) => total + linea.cantidad,
@@ -57,6 +86,7 @@ function App() {
         carritoMenu={`🛒 Carrito (${unidadesEnCarrito})`}
         carrito={carrito}
         productos={productos}
+        onComprar={onComprar}
         onEliminar={eliminar}
         busqueda={busqueda}
         onBusquedaChange={setBusqueda}
@@ -73,6 +103,7 @@ function App() {
               seleccionadoId={seleccionadoId}
               onComprar={comprar}
               onSeleccionar={setSeleccionadoId}
+              onAnadirProducto={anadirProducto}
             />
           }
         />

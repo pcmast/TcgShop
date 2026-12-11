@@ -12,6 +12,7 @@ interface HeaderProps {
   productos: Producto[];
   busqueda: string;
   onBusquedaChange: (valor: string) => void;
+  onComprar: () => void;
   onEliminar: (id: number) => void;
 }
 
@@ -20,6 +21,7 @@ function Header({
   carritoMenu,
   carrito,
   productos,
+  onComprar,
   onEliminar,
   busqueda,
   onBusquedaChange,
@@ -53,6 +55,7 @@ function Header({
           texto={carritoMenu}
           carrito={carrito}
           productos={productos}
+          onComprar={onComprar}
           onEliminar={onEliminar}
         />
 

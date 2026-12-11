@@ -4,7 +4,7 @@ import ProductoList from "../components/ProductoList";
 import VisorProducto from "../components/VisorProducto";
 import type { Juego } from "../types/Juego";
 import Formulario from "../components/Formulario";
-import type { Producto } from "../types/Producto";
+import type { NuevoProducto, Producto } from "../types/Producto";
 
 interface PaginaJuegoProps {
   juegos: Juego[];
@@ -12,6 +12,7 @@ interface PaginaJuegoProps {
   seleccionadoId: number | null;
   onComprar: (id: number) => void;
   onSeleccionar: (id: number) => void;
+  onAnadirProducto: (producto: NuevoProducto) => void;
 }
 
 function PaginaJuego({
@@ -20,6 +21,7 @@ function PaginaJuego({
   seleccionadoId,
   onComprar,
   onSeleccionar,
+  onAnadirProducto,
 }: PaginaJuegoProps) {
   const { slug } = useParams();
   const juego = juegos.find((j) => j.slug === slug);
@@ -52,7 +54,7 @@ function PaginaJuego({
         onComprar={onComprar}
         onSeleccionar={onSeleccionar}
       />
-      <Formulario />
+      <Formulario juego={juego} onAnadir={onAnadirProducto} />
     </Card>
   );
 }
