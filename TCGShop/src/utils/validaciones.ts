@@ -7,13 +7,13 @@ export interface ErroresProducto {
 
 // Letras (con tildes), números, espacios y los signos habituales en nombres
 // de juegos: "Magic: The Gathering", "Dungeons & Dragons", "Yu-Gi-Oh!"
-const REGEX_NOMBRE = /^[\p{L}\p{N} :&!'.,-]+$/u;
+const REGEX_NOMBRE = /^[\p{L}\p{N} :&!'().,-]+$/u;
 
 // Hasta 4 cifras enteras y, opcionalmente, punto o coma con 1 o 2 decimales
 const REGEX_PRECIO = /^\d{1,4}([.,]\d{1,2})?$/;
 
 // Ruta local (/images/...) o URL http(s), terminada en una extensión de imagen
-const REGEX_IMAGEN = /^(\/images\/|https?:\/\/).+\.(jpg|jpeg|png|webp)$/i;
+const REGEX_IMAGEN = /^(\/images\/|https?:\/\/).+\.(jpg|jpeg|png|webp|avif)$/i;
 
 /**
  * Convierte el texto de un precio a número, aceptando coma o punto decimal.

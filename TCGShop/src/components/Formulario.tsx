@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Juego } from "../types/Juego";
-import type { NuevoProducto, TipoProducto } from "../types/Producto";
+import type { NuevoProducto, Producto, TipoProducto } from "../types/Producto";
 import {
   convertirPrecio,
   validarImagen,
@@ -15,14 +15,20 @@ const SIN_ERRORES: ErroresProducto = { nombre: "", precio: "", imagen: "" };
 interface FormularioProps {
   juego: Juego;
   onAnadir: (producto: NuevoProducto) => void;
+  productoInicial?: Producto;
+  onCancelar: () => void;
 }
 
-function Formulario({ juego, onAnadir }: FormularioProps) {
-  const [nombre, setNombre] = useState("");
-  const [tipo, setTipo] = useState<TipoProducto>("sobre");
-  const [precio, setPrecio] = useState("");
-  const [enOferta, setEnOferta] = useState(false);
-  const [imagen, setImagen] = useState("");
+function Formulario({ juego, onAnadir, productoInicial,onCancelar }: FormularioProps) {
+  const [nombre, setNombre] = useState(productoInicial?.nombre ?? "");
+  const [tipo, setTipo] = useState<TipoProducto>(
+    productoInicial?.tipo ?? "sobre",
+  );
+  const [precio, setPrecio] = useState(
+    productoInicial ? String(productoInicial.precio) : "",
+  );
+  const [enOferta, setEnOferta] = useState(productoInicial?.enOferta ?? false);
+  const [imagen, setImagen] = useState(productoInicial?.imagen ?? "");
   const [errores, setErrores] = useState<ErroresProducto>(SIN_ERRORES);
 
   function marcarError(campo: keyof ErroresProducto, mensaje: string) {
@@ -61,7 +67,7 @@ function Formulario({ juego, onAnadir }: FormularioProps) {
 
   return (
     <form className="formulario" onSubmit={manejarEnvio}>
-      <h2>Añadir Producto</h2>
+      <h2>{productoInicial ? "Editar Producto" : "Añadir Producto"}</h2>
 
       <div className="formulario-campo">
         <label htmlFor="nombre">Nombre</label>
@@ -143,6 +149,14 @@ function Formulario({ juego, onAnadir }: FormularioProps) {
       </div>
 
       <button type="submit">Añadir producto</button>
+      <div className="formulario-acciones">
+        <button type="submit">
+          {productoInicial ? "Guardar cambios" : "Añadir producto"}
+        </button>
+        <button type="button" onClick={onCancelar}>
+          Cancelar
+        </button>
+      </div>
     </form>
   );
 }

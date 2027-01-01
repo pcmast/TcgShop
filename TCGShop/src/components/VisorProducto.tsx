@@ -8,7 +8,7 @@ interface VisorProductoProps {
 
 function VisorProducto({ producto, nombreJuego }: VisorProductoProps) {
   if (!producto) {
-    return "";
+    return " Nada Seleccionado";
   }
 
   return (

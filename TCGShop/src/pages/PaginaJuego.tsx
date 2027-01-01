@@ -1,3 +1,4 @@
+import { useState } from "react"; // <-- importa useState
 import { Link, useParams } from "react-router";
 import Card from "../components/Card";
 import ProductoList from "../components/ProductoList";
@@ -5,6 +6,13 @@ import VisorProducto from "../components/VisorProducto";
 import type { Juego } from "../types/Juego";
 import Formulario from "../components/Formulario";
 import type { NuevoProducto, Producto } from "../types/Producto";
+import BarraFiltros from "../components/BarraFiltros";
+import {
+  filtrarProductos,
+  ordenarProductos,
+  type CriterioOrden,
+} from "../utils/filtros";
+import PanelEstadisticas from "../components/PanelEstadisticas";
 
 interface PaginaJuegoProps {
   juegos: Juego[];
@@ -13,6 +21,9 @@ interface PaginaJuegoProps {
   onComprar: (id: number) => void;
   onSeleccionar: (id: number) => void;
   onAnadirProducto: (producto: NuevoProducto) => void;
+  onBorrarProducto: (id: number) => void;
+  onEditarProducto: (id: number, datos: NuevoProducto) => void;
+  onAlternarOferta: (id: number) => void;
 }
 
 function PaginaJuego({
@@ -22,8 +33,16 @@ function PaginaJuego({
   onComprar,
   onSeleccionar,
   onAnadirProducto,
+  onBorrarProducto,
+  onEditarProducto,
+  onAlternarOferta
 }: PaginaJuegoProps) {
   const { slug } = useParams();
+  const [editandoId, setEditandoId] = useState<number | null>(null);
+  const [texto, setTexto] = useState("");
+  const [soloOfertas, setSoloOfertas] = useState(false);
+  const [criterio, setCriterio] = useState<CriterioOrden>("nombre");
+  const [ascendente, setAscendente] = useState(true);
   const juego = juegos.find((j) => j.slug === slug);
 
   if (!juego) {
@@ -36,10 +55,29 @@ function PaginaJuego({
   }
 
   const productosDelJuego = productos.filter((p) => p.juegoId === juego.id);
+  const productosVisibles = ordenarProductos(
+    filtrarProductos(productosDelJuego, texto, soloOfertas),
+    criterio,
+    ascendente,
+  );
 
   const productoSeleccionado = productosDelJuego.find(
     (p) => p.id === seleccionadoId,
   );
+  const productoEditando = productosDelJuego.find((p) => p.id === editandoId);
+
+  function manejarCancelarEdicion() {
+    setEditandoId(null);
+  }
+  /** Recibe los datos del formulario y edita o añade según el caso. */
+  function manejarGuardar(datos: NuevoProducto) {
+    if (productoEditando) {
+      onEditarProducto(productoEditando.id, datos);
+    } else {
+      onAnadirProducto(datos);
+    }
+    setEditandoId(null);
+  }
 
   return (
     <Card titulo={`Productos de ${juego.nombre}`}>
@@ -48,13 +86,33 @@ function PaginaJuego({
         producto={productoSeleccionado}
         nombreJuego={juego.nombre}
       />
+      <PanelEstadisticas productos={productosDelJuego} />
+      <BarraFiltros
+        texto={texto}
+        soloOfertas={soloOfertas}
+        criterio={criterio}
+        ascendente={ascendente}
+        onTextoChange={setTexto}
+        onSoloOfertasChange={setSoloOfertas}
+        onCriterioChange={setCriterio}
+        onToggleDireccion={() => setAscendente((prev) => !prev)}
+      />
       <ProductoList
-        productos={productosDelJuego}
+        productos={productosVisibles}
         seleccionadoId={seleccionadoId}
         onComprar={onComprar}
         onSeleccionar={onSeleccionar}
+        onBorrarProducto={onBorrarProducto}
+        onEditarProducto={(id) => setEditandoId(id)}
+        onAlternarOferta={onAlternarOferta}
       />
-      <Formulario juego={juego} onAnadir={onAnadirProducto} />
+      <Formulario
+        key={productoEditando?.id ?? "nuevo"}
+        juego={juego}
+        productoInicial={productoEditando}
+        onAnadir={manejarGuardar}
+        onCancelar={manejarCancelarEdicion}
+      />
     </Card>
   );
 }

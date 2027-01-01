@@ -98,3 +98,31 @@
 .producto-card .producto-boton-detalle:hover {
   background-color: #eff6ff;
 }
+
+/* Cuatro botones en dos filas de dos */
+.producto-card .producto-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.producto-card .producto-acciones button {
+  padding: 0.5rem;
+}
+
+.producto-card .producto-boton-editar {
+  background-color: #f59e0b;
+  color: #1f2937;
+}
+
+.producto-card .producto-boton-editar:hover {
+  background-color: #d97706;
+}
+
+.producto-card .producto-boton-borrar {
+  background-color: #dc2626;
+}
+
+.producto-card .producto-boton-borrar:hover {
+  background-color: #b91c1c;
+}

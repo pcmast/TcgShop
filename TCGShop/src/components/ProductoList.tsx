@@ -6,6 +6,9 @@ interface ProductoListProps {
   seleccionadoId: number | null;
   onComprar: (id: number) => void;
   onSeleccionar: (id: number) => void;
+  onBorrarProducto: (id: number) => void;
+  onEditarProducto: (id: number) => void;
+  onAlternarOferta: (id: number) => void;
 }
 
 function ProductoList({
@@ -13,6 +16,9 @@ function ProductoList({
   seleccionadoId,
   onComprar,
   onSeleccionar,
+  onBorrarProducto,
+  onEditarProducto,
+  onAlternarOferta
 }: ProductoListProps) {
   if (productos.length === 0) {
     return <p>Este juego todavía no tiene productos.</p>;
@@ -27,6 +33,9 @@ function ProductoList({
           seleccionado={producto.id === seleccionadoId}
           onComprar={onComprar}
           onSeleccionar={onSeleccionar}
+          borrarProducto={onBorrarProducto}
+          onEditarProducto={onEditarProducto}
+          onAlternarOferta={onAlternarOferta}
         />
       ))}
     </ul>

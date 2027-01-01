@@ -14,6 +14,8 @@ interface HeaderProps {
   onBusquedaChange: (valor: string) => void;
   onComprar: () => void;
   onEliminar: (id: number) => void;
+  borrarProductos: (id: number) => void;
+  editarProducto?: (id: number) => void;
 }
 
 function Header({

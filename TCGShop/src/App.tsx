@@ -6,7 +6,6 @@ import Inicio from "./pages/Inicio";
 import PaginaJuego from "./pages/PaginaJuego";
 import NoEncontrada from "./pages/NoEncontrada";
 import { JUEGOS } from "./data/juegos";
-import { PRODUCTOS_INICIALES } from "./data/productosIniciales";
 import { normalizar } from "./utils/texto";
 import { useEffect } from "react";
 
@@ -21,8 +20,7 @@ import {
 import "./App.css";
 
 function App() {
-  const [productosAnadidos, setProductosAnadidos] = useState<Producto[]>(cargarProductos);
-  const productos = [...PRODUCTOS_INICIALES, ...productosAnadidos];
+  const [productos, setProductos] = useState<Producto[]>(cargarProductos);
 
   const [carrito, setCarrito] = useState<JuegoCarrito[]>(cargar);
   const [busqueda, setBusqueda] = useState("");
@@ -31,15 +29,12 @@ function App() {
     guardar(carrito);
   }, [carrito]);
   useEffect(() => {
-    guardarProductos(productosAnadidos);
-  }, [productosAnadidos]);
+    guardarProductos(productos);
+  }, [productos]);
 
   function anadirProducto(datos: NuevoProducto) {
-    setProductosAnadidos((prev) => {
-      const mayorId = [...PRODUCTOS_INICIALES, ...prev].reduce(
-        (max, p) => Math.max(max, p.id),
-        0,
-      );
+    setProductos((prev) => {
+      const mayorId = prev.reduce((max, p) => Math.max(max, p.id), 0);
       const nuevo: Producto = {
         ...datos,
         id: mayorId + 1,
@@ -66,8 +61,49 @@ function App() {
   function eliminar(id: number) {
     setCarrito((prev) => prev.filter((linea) => linea.productoid !== id));
   }
-  function onComprar(){
+
+  /** Recibe un id y cambia el estado de oferta de ese producto. */
+  function alternarOferta(id: number) {
+    setProductos(
+      productos.map((p) => {
+        if (p.id === id) {
+          return { ...p, enOferta: !p.enOferta };
+        } else {
+          return p;
+        }
+      }),
+    );
+  }
+
+  /** Recibe un id y, tras confirmar, borra el producto y lo quita del carrito. */
+  function borrarProductos(id: number) {
+    const producto = productos.find((item) => item.id === id);
+    if (!producto) {
+      return;
+    }
+    const confirmado = window.confirm(
+      `¿Quieres eliminarlo ${producto.nombre}?.`,
+    );
+    if (!confirmado) {
+      return;
+    } else {
+      setProductos((prev) => prev.filter((item) => item.id !== id));
+      eliminar(producto.id);
+      setSeleccionadoId((actual) => (actual === id ? null : actual));
+    }
+  }
+
+  function onComprar() {
     setCarrito([]);
+  }
+
+  /** Recibe un id y los datos nuevos; actualiza el producto conservando id y fecha. */
+  function editarProducto(id: number, datos: NuevoProducto) {
+    setProductos((prev) =>
+      prev.map((producto) =>
+        producto.id === id ? { ...producto, ...datos } : producto,
+      ),
+    );
   }
 
   const unidadesEnCarrito = carrito.reduce(
@@ -88,6 +124,7 @@ function App() {
         productos={productos}
         onComprar={onComprar}
         onEliminar={eliminar}
+        borrarProductos={borrarProductos}
         busqueda={busqueda}
         onBusquedaChange={setBusqueda}
       />
@@ -104,6 +141,9 @@ function App() {
               onComprar={comprar}
               onSeleccionar={setSeleccionadoId}
               onAnadirProducto={anadirProducto}
+              onBorrarProducto={borrarProductos}
+              onEditarProducto={editarProducto}
+              onAlternarOferta={alternarOferta}
             />
           }
         />
