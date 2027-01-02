@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Route, Routes } from "react-router";
 import Header from "./components/Header";
 import Pie from "./components/Pie";
@@ -7,31 +7,30 @@ import PaginaJuego from "./pages/PaginaJuego";
 import NoEncontrada from "./pages/NoEncontrada";
 import { JUEGOS } from "./data/juegos";
 import { normalizar } from "./utils/texto";
-import { useEffect } from "react";
-
 import type { JuegoCarrito } from "./types/JuegoCarrito";
 import type { NuevoProducto, Producto } from "./types/Producto";
-import {
-  cargar,
-  guardar,
-  cargarProductos,
-  guardarProductos,
-} from "./data/storage";
+import { AlmacenTienda } from "./data/storage";
 import "./App.css";
 
 function App() {
-  const [productos, setProductos] = useState<Producto[]>(cargarProductos);
-
-  const [carrito, setCarrito] = useState<JuegoCarrito[]>(cargar);
+  const [productos, setProductos] = useState<Producto[]>(
+    AlmacenTienda.cargarProductos,
+  );
+  const [carrito, setCarrito] = useState<JuegoCarrito[]>(
+    AlmacenTienda.cargarCarrito,
+  );
   const [busqueda, setBusqueda] = useState("");
   const [seleccionadoId, setSeleccionadoId] = useState<number | null>(null);
+
   useEffect(() => {
-    guardar(carrito);
+    AlmacenTienda.guardarCarrito(carrito);
   }, [carrito]);
+
   useEffect(() => {
-    guardarProductos(productos);
+    AlmacenTienda.guardarProductos(productos);
   }, [productos]);
 
+  /** Crea un producto nuevo con el siguiente id disponible y la fecha actual. */
   function anadirProducto(datos: NuevoProducto) {
     setProductos((prev) => {
       const mayorId = prev.reduce((max, p) => Math.max(max, p.id), 0);
@@ -44,6 +43,7 @@ function App() {
     });
   }
 
+  /** Añade una unidad del producto al carrito o crea una línea nueva si no existía. */
   function comprar(id: number) {
     setCarrito((prev) => {
       const yaEsta = prev.some((linea) => linea.productoid === id);
@@ -58,8 +58,24 @@ function App() {
       return [...prev, { productoid: id, cantidad: 1 }];
     });
   }
+
+  /** Elimina del carrito la línea correspondiente al producto indicado. */
   function eliminar(id: number) {
     setCarrito((prev) => prev.filter((linea) => linea.productoid !== id));
+  }
+
+  /** Quita el carrito un juego que esta añadido (Confirma al usuario si quiere eliminar) */
+  function quitarDelCarrito(id: number) {
+    const producto = productos.find((item) => item.id === id);
+    if (!producto) {
+      return;
+    }
+
+    if (
+      window.confirm("¿Quieres eliminar " + producto.nombre + " del carrito?")
+    ) {
+      eliminar(id);
+    }
   }
 
   /** Recibe un id y cambia el estado de oferta de ese producto. */
@@ -72,6 +88,12 @@ function App() {
           return p;
         }
       }),
+    );
+  }
+  /** Recibe un id y las estrellas; guarda la valoración de ese producto. */
+  function valorar(id: number, estrellas: number) {
+    setProductos((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, valoracion: estrellas } : p)),
     );
   }
 
@@ -93,6 +115,7 @@ function App() {
     }
   }
 
+  /** Vacía el carrito al finalizar la compra. */
   function onComprar() {
     setCarrito([]);
   }
@@ -110,6 +133,17 @@ function App() {
     (total, linea) => total + linea.cantidad,
     0,
   );
+  //Título de la pestaña con las unidades del carrito
+  useEffect(() => {
+    document.title = `TCGShop (${unidadesEnCarrito})`;
+  }, [unidadesEnCarrito]);
+
+  //Subir suavemente al seleccionar un producto para ver su detalle
+  useEffect(() => {
+    if (seleccionadoId !== null) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [seleccionadoId]);
 
   const juegosFiltrados = JUEGOS.filter((j) =>
     normalizar(j.nombre).includes(normalizar(busqueda.trim())),
@@ -123,7 +157,7 @@ function App() {
         carrito={carrito}
         productos={productos}
         onComprar={onComprar}
-        onEliminar={eliminar}
+        onEliminar={quitarDelCarrito}
         borrarProductos={borrarProductos}
         busqueda={busqueda}
         onBusquedaChange={setBusqueda}
@@ -144,6 +178,7 @@ function App() {
               onBorrarProducto={borrarProductos}
               onEditarProducto={editarProducto}
               onAlternarOferta={alternarOferta}
+              onValorar={valorar}
             />
           }
         />

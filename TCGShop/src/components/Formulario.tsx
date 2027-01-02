@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Juego } from "../types/Juego";
 import type { NuevoProducto, Producto, TipoProducto } from "../types/Producto";
 import {
@@ -19,7 +19,12 @@ interface FormularioProps {
   onCancelar: () => void;
 }
 
-function Formulario({ juego, onAnadir, productoInicial,onCancelar }: FormularioProps) {
+function Formulario({
+  juego,
+  onAnadir,
+  productoInicial,
+  onCancelar,
+}: FormularioProps) {
   const [nombre, setNombre] = useState(productoInicial?.nombre ?? "");
   const [tipo, setTipo] = useState<TipoProducto>(
     productoInicial?.tipo ?? "sobre",
@@ -30,6 +35,13 @@ function Formulario({ juego, onAnadir, productoInicial,onCancelar }: FormularioP
   const [enOferta, setEnOferta] = useState(productoInicial?.enOferta ?? false);
   const [imagen, setImagen] = useState(productoInicial?.imagen ?? "");
   const [errores, setErrores] = useState<ErroresProducto>(SIN_ERRORES);
+  const nombreInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (productoInicial) {
+      nombreInputRef.current?.focus();
+    }
+  }, [productoInicial]);
 
   function marcarError(campo: keyof ErroresProducto, mensaje: string) {
     setErrores((prev) => ({ ...prev, [campo]: mensaje }));
@@ -72,12 +84,14 @@ function Formulario({ juego, onAnadir, productoInicial,onCancelar }: FormularioP
       <div className="formulario-campo">
         <label htmlFor="nombre">Nombre</label>
         <input
+          ref={nombreInputRef}
           id="nombre"
           type="text"
           value={nombre}
           aria-invalid={errores.nombre !== ""}
           onChange={(e) => setNombre(e.target.value)}
           onBlur={() => marcarError("nombre", validarNombre(nombre))}
+          onFocus={() => marcarError("nombre", "")}
         />
         {errores.nombre && (
           <p className="formulario-error" role="alert">
@@ -112,6 +126,7 @@ function Formulario({ juego, onAnadir, productoInicial,onCancelar }: FormularioP
           aria-invalid={errores.precio !== ""}
           onChange={(e) => setPrecio(e.target.value)}
           onBlur={() => marcarError("precio", validarPrecio(precio))}
+          onFocus={() => marcarError("precio", "")}
         />
         {errores.precio && (
           <p className="formulario-error" role="alert">
@@ -140,6 +155,7 @@ function Formulario({ juego, onAnadir, productoInicial,onCancelar }: FormularioP
           aria-invalid={errores.imagen !== ""}
           onChange={(e) => setImagen(e.target.value)}
           onBlur={() => marcarError("imagen", validarImagen(imagen))}
+          onFocus={() => marcarError("imagen", "")}
         />
         {errores.imagen && (
           <p className="formulario-error" role="alert">
@@ -148,14 +164,15 @@ function Formulario({ juego, onAnadir, productoInicial,onCancelar }: FormularioP
         )}
       </div>
 
-      <button type="submit">Añadir producto</button>
       <div className="formulario-acciones">
         <button type="submit">
           {productoInicial ? "Guardar cambios" : "Añadir producto"}
         </button>
-        <button type="button" onClick={onCancelar}>
-          Cancelar
-        </button>
+        {productoInicial && (
+          <button type="button" onClick={onCancelar}>
+            Cancelar
+          </button>
+        )}
       </div>
     </form>
   );

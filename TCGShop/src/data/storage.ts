@@ -2,52 +2,91 @@ import type { JuegoCarrito } from "../types/JuegoCarrito";
 import type { Producto } from "../types/Producto";
 import { PRODUCTOS_INICIALES } from "./productosIniciales";
 import type { CriterioOrden } from "../utils/filtros";
-const CLAVE = "carrito";
-const CLAVE_PRODUCTOS = "productos";
-const CLAVE_ORDEN = "orden";
 
-export function cargar(): JuegoCarrito[] {
-  const texto = localStorage.getItem(CLAVE);
+/** Comprueba que un valor desconocido tiene la forma de un Producto. */
+function esProducto(valor: unknown): valor is Producto {
+  if (typeof valor !== "object" || valor === null) return false;
+  const p = valor as Record<string, unknown>;
 
-  if (texto == null) return [];
+  return (
+    typeof p.id === "number" &&
+    typeof p.juegoId === "number" &&
+    typeof p.nombre === "string" &&
+    typeof p.tipo === "string" &&
+    typeof p.enOferta === "boolean" &&
+    typeof p.precio === "number" &&
+    typeof p.fechaAlta === "string" &&
+    typeof p.imagen === "string" &&
+    (p.valoracion === undefined || typeof p.valoracion === "number")
+  );
+}
+/** Comprueba que un valor desconocido es una línea del carrito. */
+function esLineaCarrito(valor: unknown): valor is JuegoCarrito {
+  if (typeof valor !== "object" || valor === null) return false;
+  const linea = valor as Record<string, unknown>;
 
-  try {
-    const Juegos: JuegoCarrito[] = JSON.parse(texto);
-    return Juegos;
-  } catch {
-    return [];
-  }
+  return (
+    typeof linea.productoid === "number" && typeof linea.cantidad === "number"
+  );
 }
 
-export function guardar(juegos: JuegoCarrito[]): void {
-  localStorage.setItem(CLAVE, JSON.stringify(juegos));
-}
+/** Servicio que guarda y recupera los datos de la tienda en localStorage. */
+export const AlmacenTienda = {
+  CLAVE: "carrito",
+  CLAVE_PRODUCTOS: "productos",
+  CLAVE_ORDEN: "orden",
 
-export function cargarProductos(): Producto[] {
-  const texto = localStorage.getItem(CLAVE_PRODUCTOS);
-  if (texto == null) return PRODUCTOS_INICIALES;
+  /** Devuelve el carrito guardado; si no hay o el JSON falla, uno vacío. */
+  cargarCarrito(): JuegoCarrito[] {
+    const texto = localStorage.getItem(AlmacenTienda.CLAVE);
+    if (texto == null) return [];
 
-  try {
-    const productos: unknown = JSON.parse(texto);
-    return Array.isArray(productos)
-      ? (productos as Producto[])
-      : PRODUCTOS_INICIALES;
-  } catch {
-    return PRODUCTOS_INICIALES;
-  }
-}
+    try {
+      const lineas: unknown = JSON.parse(texto);
+      return Array.isArray(lineas) && lineas.every(esLineaCarrito)
+        ? lineas
+        : [];
+    } catch {
+      return [];
+    }
+  },
 
-export function guardarProductos(productos: Producto[]): void {
-  localStorage.setItem(CLAVE_PRODUCTOS, JSON.stringify(productos));
-}
+  /** Recibe el carrito y lo guarda. */
+  guardarCarrito(carrito: JuegoCarrito[]): void {
+    localStorage.setItem(AlmacenTienda.CLAVE, JSON.stringify(carrito));
+  },
 
-/** Devuelve el orden guardado; si no es válido, "nombre". */
-export function cargarOrden(): CriterioOrden {
-  const leido = localStorage.getItem(CLAVE_ORDEN);
-  return leido === "precio" ? "precio" : "nombre";
-}
+  /** Devuelve los productos guardados o, si no son válidos, los iniciales. */
+  cargarProductos(): Producto[] {
+    const texto = localStorage.getItem(AlmacenTienda.CLAVE_PRODUCTOS);
+    if (texto == null) return PRODUCTOS_INICIALES;
 
-/** Recibe el criterio de orden y lo guarda en localStorage. */
-export function guardarOrden(criterio: CriterioOrden): void {
-  localStorage.setItem(CLAVE_ORDEN, criterio);
-}
+    try {
+      const productos: unknown = JSON.parse(texto);
+      return Array.isArray(productos) && productos.every(esProducto)
+        ? (productos as Producto[])
+        : PRODUCTOS_INICIALES;
+    } catch {
+      return PRODUCTOS_INICIALES;
+    }
+  },
+
+  /** Recibe los productos y los guarda. */
+  guardarProductos(productos: Producto[]): void {
+    localStorage.setItem(
+      AlmacenTienda.CLAVE_PRODUCTOS,
+      JSON.stringify(productos),
+    );
+  },
+
+  /** Devuelve el orden guardado; si no es válido, "nombre". */
+  cargarOrden(): CriterioOrden {
+    const leido = localStorage.getItem(AlmacenTienda.CLAVE_ORDEN);
+    return leido === "precio" ? "precio" : "nombre";
+  },
+
+  /** Recibe el criterio de orden y lo guarda. */
+  guardarOrden(criterio: CriterioOrden): void {
+    localStorage.setItem(AlmacenTienda.CLAVE_ORDEN, criterio);
+  },
+};

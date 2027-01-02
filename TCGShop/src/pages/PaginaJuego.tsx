@@ -1,4 +1,4 @@
-import { useState } from "react"; // <-- importa useState
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import Card from "../components/Card";
 import ProductoList from "../components/ProductoList";
@@ -13,6 +13,7 @@ import {
   type CriterioOrden,
 } from "../utils/filtros";
 import PanelEstadisticas from "../components/PanelEstadisticas";
+import { AlmacenTienda } from "../data/storage";
 
 interface PaginaJuegoProps {
   juegos: Juego[];
@@ -24,6 +25,7 @@ interface PaginaJuegoProps {
   onBorrarProducto: (id: number) => void;
   onEditarProducto: (id: number, datos: NuevoProducto) => void;
   onAlternarOferta: (id: number) => void;
+  onValorar: (id: number, estrellas: number) => void;
 }
 
 function PaginaJuego({
@@ -35,14 +37,22 @@ function PaginaJuego({
   onAnadirProducto,
   onBorrarProducto,
   onEditarProducto,
-  onAlternarOferta
+  onAlternarOferta,
+  onValorar,
 }: PaginaJuegoProps) {
   const { slug } = useParams();
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [texto, setTexto] = useState("");
   const [soloOfertas, setSoloOfertas] = useState(false);
-  const [criterio, setCriterio] = useState<CriterioOrden>("nombre");
+  const [criterio, setCriterio] = useState<CriterioOrden>(
+    AlmacenTienda.cargarOrden,
+  );
   const [ascendente, setAscendente] = useState(true);
+
+  useEffect(() => {
+    AlmacenTienda.guardarOrden(criterio);
+  }, [criterio]);
+
   const juego = juegos.find((j) => j.slug === slug);
 
   if (!juego) {
@@ -69,6 +79,7 @@ function PaginaJuego({
   function manejarCancelarEdicion() {
     setEditandoId(null);
   }
+
   /** Recibe los datos del formulario y edita o añade según el caso. */
   function manejarGuardar(datos: NuevoProducto) {
     if (productoEditando) {
@@ -105,6 +116,7 @@ function PaginaJuego({
         onBorrarProducto={onBorrarProducto}
         onEditarProducto={(id) => setEditandoId(id)}
         onAlternarOferta={onAlternarOferta}
+        onValorar={onValorar}
       />
       <Formulario
         key={productoEditando?.id ?? "nuevo"}

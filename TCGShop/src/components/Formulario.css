@@ -79,3 +79,23 @@
 .formulario button[type="submit"]:hover {
   background-color: #2563eb;
 }
+
+.formulario-acciones {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.formulario-acciones button[type="button"] {
+  padding: 0.6rem 1rem;
+  background-color: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  color: #1f2937;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formulario-acciones button[type="button"]:hover {
+  background-color: #e5e7eb;
+}

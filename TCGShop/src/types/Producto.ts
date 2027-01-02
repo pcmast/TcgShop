@@ -10,6 +10,7 @@ export interface Producto {
   precio: number;
   fechaAlta: string;
   imagen: string;
+  valoracion?: number;
 }
 
 export type NuevoProducto = Omit<Producto, "id" | "fechaAlta">;

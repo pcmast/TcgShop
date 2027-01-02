@@ -1,20 +1,17 @@
 import type { Producto } from "../types/Producto";
 import "./PanelEstadisticas.css";
-import {
-  contarOferta,
-  contarPorTipo,
-  precioMedio,
-} from "../utils/estadisticas";
+import { Coleccion } from "../utils/Coleccion";
 
 interface PanelEstadisticasProps {
   productos: Producto[];
 }
 
-function PanelEstadisticas({productos}: PanelEstadisticasProps){
-const total = productos.length;
-  const media = precioMedio(productos);
-  const ofertas = contarOferta(productos);
-  const porTipo = contarPorTipo(productos);
+function PanelEstadisticas({ productos }: PanelEstadisticasProps) {
+  const coleccion = new Coleccion(productos);
+  const total = coleccion.total();
+  const media = coleccion.precioMedio();
+  const ofertas = coleccion.contarOferta();
+  const porTipo = coleccion.contarPorTipo();
 
   return (
     <section className="panel-estadisticas">

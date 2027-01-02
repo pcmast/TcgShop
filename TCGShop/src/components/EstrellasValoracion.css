@@ -1,0 +1,24 @@
+.estrellas {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.estrellas button.estrella,
+.estrellas button.estrella:hover {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  width: auto;
+  min-width: 0;
+  color: #d4a017;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.estrellas button.estrella:focus-visible {
+  outline: 2px solid #3b82f6;
+  border-radius: 4px;
+}

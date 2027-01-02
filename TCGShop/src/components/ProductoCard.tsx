@@ -1,5 +1,6 @@
 import type { Producto } from "../types/Producto";
 import "./ProductoCard.css";
+import EstrellasValoracion from "./EstrellasValoracion";
 
 interface ProductoCardProps {
   producto: Producto;
@@ -9,6 +10,7 @@ interface ProductoCardProps {
   borrarProducto: (id: number) => void;
   onEditarProducto: (id: number) => void;
   onAlternarOferta: (id: number) => void;
+  onValorar: (id: number, estrellas: number) => void;
 }
 
 function ProductoCard({
@@ -18,7 +20,8 @@ function ProductoCard({
   onSeleccionar,
   borrarProducto,
   onEditarProducto,
-  onAlternarOferta
+  onAlternarOferta,
+  onValorar,
 }: ProductoCardProps) {
   return (
     <li
@@ -35,6 +38,10 @@ function ProductoCard({
         {producto.precio} €
         {producto.enOferta && <span className="producto-oferta">Oferta</span>}
       </p>
+      <EstrellasValoracion
+        valor={producto.valoracion ?? 0}
+        onValorar={(estrellas) => onValorar(producto.id, estrellas)}
+      />
 
       <label className="producto-alternar">
         <input
